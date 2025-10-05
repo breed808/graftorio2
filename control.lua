@@ -137,11 +137,15 @@ gauge_power_production_input =
 gauge_power_production_output =
 	prometheus.gauge("factorio_power_production_output", "power consumed", { "force", "name", "network", "surface" })
 
+local yarm_event_id
+
 script.on_init(function()
-	if script.active_mods["YARM"] then
-		storage.yarm_on_site_update_event_id = remote.call("YARM", "get_on_site_updated_event_id")
-		script.on_event(storage.yarm_on_site_update_event_id, handleYARM)
-	end
+  if remote.interfaces["YARM"] and remote.interfaces["YARM"]["get_on_site_updated_event_id"] then
+    yarm_event_id = remote.call("YARM", "get_on_site_updated_event_id")
+    if yarm_event_id then
+      script.on_event(yarm_event_id, handleYARM)
+    end
+  end
 
 	on_power_init()
 	on_circuit_network_init()
@@ -186,11 +190,12 @@ script.on_init(function()
 end)
 
 script.on_load(function()
-	if storage.yarm_on_site_update_event_id then
-		if script.get_event_handler(storage.yarm_on_site_update_event_id) then
-			script.on_event(storage.yarm_on_site_update_event_id, handleYARM)
-		end
-	end
+  if remote.interfaces["YARM"] and remote.interfaces["YARM"]["get_on_site_updated_event_id"] then
+    yarm_event_id = remote.call("YARM", "get_on_site_updated_event_id")
+    if yarm_event_id then
+      script.on_event(yarm_event_id, handleYARM)
+    end
+  end
 
 	on_power_load()
 	on_circuit_network_load()
@@ -235,8 +240,10 @@ script.on_load(function()
 end)
 
 script.on_configuration_changed(function(event)
-	if script.active_mods["YARM"] then
-		storage.yarm_on_site_update_event_id = remote.call("YARM", "get_on_site_updated_event_id")
-		script.on_event(storage.yarm_on_site_update_event_id, handleYARM)
-	end
+  if remote.interfaces["YARM"] and remote.interfaces["YARM"]["get_on_site_updated_event_id"] then
+    yarm_event_id = remote.call("YARM", "get_on_site_updated_event_id")
+    if yarm_event_id then
+      script.on_event(yarm_event_id, handleYARM)
+    end
+  end
 end)
